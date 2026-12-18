@@ -40,7 +40,7 @@ Same applies to production workers.
 ## Jenkins Job Notes
 
 - There is no "Guru staging" job: the staging build is the `js pipeline` multibranch job, branch `release/staging/guru` (`/job/js%20pipeline/job/release%252Fstaging%252Fguru/`). Jenkins listens on localhost:8090 on the `build` host, so `ssh build 'curl -s localhost:8090/...'` works without a tunnel
-- v1.3.53 (2025-11-25): the pipeline runs were aborted and staging was deployed with "Deploy staging - js-guru" (~34 min)
+- v1.3.53 (2026-11-25): the pipeline runs were aborted and staging was deployed with "Deploy staging - js-guru" (~34 min)
 - Staging build triggers automatically on push to `release/staging/guru`
 - If build fails for test timeout or flaky test, use "Deploy staging - js-guru" job
 - Always check build console output if deployment doesn't appear after 5 minutes
