@@ -27,6 +27,25 @@ Some smoke tests fail intermittently and can usually be ignored:
 - `Match Endpoint > Match POST match query title with pubtype ARTICLE` (Hypoxia/mRNA paper — title casing/match drift)
 - `Match Endpoint > Match - should get a pub with long title` (already `.skip`ped — server can die on long titles)
 
+**PubMed and author caps** (both also fail against production, seen 2026-12-18):
+- `Works Endpoint > Query by PubMed ID` and `Match Endpoint > Match by PubMed ID` for the newest PMIDs: 0 hits / 204, because the live PubMed lookup fails
+- `Author Name Capitalization > Preserves internal caps`: LaToya is correct, but `successStep` is `doi_live_crawl`, not `url_crawl`
+
+## Running smoke tests
+
+The "Guru smoke tests" Jenkins job last ran in 2025 and its inline script edits `workspaces.nohoist`, which the Yarn 4 root package.json no longer has. Run them locally instead, from `js/guru`:
+```bash
+export SMOKE_TEST_DATA_FILE=<scratch dir>/data.json
+corepack yarn smoke-test-data
+GURU_API_URL=https://stage-search.paperpile.com/ corepack yarn smoke-test   # production: https://search.paperpile.com/
+```
+
+## Stage node reload quirks
+
+`/mount/data/guru/graceful-reload.sh` differs per node and only reloads some pm2 apps:
+- stage-node-london-1 reloads guru-server-1/2 and guru-website-crawler, not the anystyle servers. They have run since 2026-10-29, so anystyle changes don't reach london-1 until someone runs `pm2 reload guru-anystyle-server-1 guru-anystyle-server-2` as paperpile
+- stage-node-virginia-1/2 reload guru-anystyle-server-1 only; guru-anystyle-server-2 (port 5679, used by guru-server-2) and guru-website-crawler are not running there
+
 ## Worker Server Priority
 
 **CRITICAL**: `stage-workers-virginia-1` and `stage-workers-virginia-2` MUST have all mandatory env vars in `/mount/data/guru/guru-env` BEFORE deployment. Workers will not start without them, causing deployment failure.
